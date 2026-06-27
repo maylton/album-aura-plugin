@@ -1,0 +1,12 @@
+[[plugin]]
+id           = "maylton/album-aura"
+name         = "Album Aura"
+version      = "0.2.1"
+author       = "Maylton Fernandes"
+license      = "MIT"
+icon         = "music"
+description  = "Makes Noctalia follow the colors of the currently playing album."
+deprecated   = false
+min_noctalia = "5.0.0"
+tags         = ["music", "mpris", "theme", "palette", "nocky", "openrgb"]
+dependencies = ["playerctl"]

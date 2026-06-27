@@ -1,0 +1,120 @@
+id           = "maylton/album-aura"
+name         = "Album Aura"
+version      = "0.2.1"
+min_noctalia = "5.0.0"
+author       = "Maylton Fernandes"
+license      = "MIT"
+deprecated   = false
+icon         = "music"
+description  = "Makes Noctalia follow the colors of the currently playing album."
+tags         = ["music", "mpris", "theme", "palette", "nocky", "openrgb"]
+dependencies = ["playerctl"]
+
+[[setting]]
+key             = "enabled"
+type            = "bool"
+label_key       = "settings.enabled.label"
+description_key = "settings.enabled.description"
+default         = true
+
+[[setting]]
+key             = "native_nocky"
+type            = "bool"
+label_key       = "settings.native_nocky.label"
+description_key = "settings.native_nocky.description"
+default         = true
+
+[[setting]]
+key             = "follow_nocky_scheme"
+type            = "bool"
+label_key       = "settings.follow_nocky_scheme.label"
+description_key = "settings.follow_nocky_scheme.description"
+default         = true
+visible_when    = { key = "native_nocky", values = ["true"] }
+
+[[setting]]
+key             = "preferred_player"
+type            = "string"
+label_key       = "settings.preferred_player.label"
+description_key = "settings.preferred_player.description"
+default         = ""
+advanced        = true
+
+[[setting]]
+key             = "scheme"
+type            = "select"
+label_key       = "settings.scheme.label"
+description_key = "settings.scheme.description"
+default         = "m3-content"
+options = [
+  { value = "m3-content", label_key = "settings.scheme.content" },
+  { value = "m3-tonal-spot", label_key = "settings.scheme.tonal" },
+  { value = "m3-fruit-salad", label_key = "settings.scheme.fruit" },
+  { value = "m3-rainbow", label_key = "settings.scheme.rainbow" },
+  { value = "vibrant", label_key = "settings.scheme.vibrant" },
+  { value = "faithful", label_key = "settings.scheme.faithful" },
+  { value = "soft", label_key = "settings.scheme.soft" },
+  { value = "muted", label_key = "settings.scheme.muted" },
+]
+
+[[setting]]
+key             = "restore_on_stop"
+type            = "bool"
+label_key       = "settings.restore_on_stop.label"
+description_key = "settings.restore_on_stop.description"
+default         = true
+
+[[setting]]
+key             = "restore_delay_seconds"
+type            = "int"
+label_key       = "settings.restore_delay_seconds.label"
+description_key = "settings.restore_delay_seconds.description"
+default         = 15
+min             = 0
+max             = 300
+visible_when    = { key = "restore_on_stop", values = ["true"] }
+
+[[setting]]
+key             = "apply_app_templates"
+type            = "bool"
+label_key       = "settings.apply_app_templates.label"
+description_key = "settings.apply_app_templates.description"
+default         = false
+
+[[setting]]
+key             = "notification_mode"
+type            = "select"
+label_key       = "settings.notification_mode.label"
+description_key = "settings.notification_mode.description"
+default         = "important"
+options = [
+  { value = "off", label_key = "settings.notification_mode.off" },
+  { value = "important", label_key = "settings.notification_mode.important" },
+  { value = "detailed", label_key = "settings.notification_mode.detailed" },
+]
+
+[[setting]]
+key             = "poll_interval_ms"
+type            = "int"
+label_key       = "settings.poll_interval_ms.label"
+description_key = "settings.poll_interval_ms.description"
+default         = 1000
+min             = 500
+max             = 10000
+advanced        = true
+
+[[setting]]
+key             = "debug_logging"
+type            = "bool"
+label_key       = "settings.debug_logging.label"
+description_key = "settings.debug_logging.description"
+default         = false
+advanced        = true
+
+[[service]]
+id    = "service"
+entry = "service.luau"
+
+[[shortcut]]
+id    = "toggle"
+entry = "shortcut.luau"
