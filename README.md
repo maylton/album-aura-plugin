@@ -28,13 +28,14 @@ Nocky or another MPRIS player
  OpenRGB Noctalia (optional)
 ```
 
-## Version 0.2.1
+## Version 0.2.2
 
 - generic MPRIS detection through `playerctl`;
 - local and remote album artwork;
 - dark and light Noctalia palette generation;
 - previous-palette restoration;
 - native Nocky bridge with strict track matching;
+- Nocky palette ownership policy support;
 - inline exact palette and `palette_path` import;
 - artwork and MPRIS fallback chain;
 - Off, Important and Detailed notification modes;

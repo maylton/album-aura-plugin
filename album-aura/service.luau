@@ -90,6 +90,7 @@ local currentInterval = 0
 local workGeneration = 0
 local runtimeEnabled = true
 local manualHold = false
+local nockyFollowShellActive = false
 local currentTrackKey = ""
 local lastAppliedTrackKey = ""
 local previousScheme = ""
@@ -621,6 +622,38 @@ local function schemeFor(track, bridge)
   return exported
 end
 
+local function nockyVisualTheme(bridge)
+  if type(bridge) ~= "table" then
+    return ""
+  end
+
+  local theme = lower(bridge.visual_theme)
+  if theme == "noctalia"
+      or theme == "material_expressive"
+      or theme == "frosted_glass" then
+    return theme
+  end
+
+  return ""
+end
+
+local function nockyPalettePolicy(bridge)
+  if type(bridge) ~= "table" then
+    return "publish_album"
+  end
+
+  local policy = lower(bridge.palette_policy)
+  if policy == "follow_shell" or policy == "publish_album" then
+    return policy
+  end
+
+  return "publish_album"
+end
+
+local function nockyBridgeWantsShellPalette(bridge)
+  return nockyPalettePolicy(bridge) == "follow_shell"
+end
+
 local function useArtwork(track, artUrl, source, scheme)
   if artUrl == "" then
     setStatus("waiting-for-cover", "The active player did not provide album artwork")
@@ -653,19 +686,40 @@ local function tryNockyBridge(track)
 
   local bridge = readJsonFile(nockyBridgePath)
   if bridge == nil then
-    status.bridge_state = "missing"
+    status.bridge_state = nockyFollowShellActive and "follow-shell" or "missing"
     publishStatus()
-    return false
+    return nockyFollowShellActive
   end
 
   if not bridgeMatchesTrack(bridge, track) then
     publishStatus()
-    return false
+    return nockyFollowShellActive
   end
 
   local revision = tostring(
     bridge.palette_hash or bridge.revision or bridge.updated_at or ""
   )
+
+  if nockyBridgeWantsShellPalette(bridge) then
+    nockyFollowShellActive = true
+    lastBridgeRevision = revision
+    status.bridge_state = "follow-shell"
+    status.source = ""
+
+    if workPending then
+      cancelPendingWork()
+    end
+
+    if paletteActive then
+      restorePreviousScheme("Nocky follow_shell policy")
+    else
+      setStatus("idle")
+    end
+
+    return true
+  end
+
+  nockyFollowShellActive = false
 
   if revision ~= "" and revision == lastBridgeRevision
       and track.key == lastAppliedTrackKey and paletteActive then
@@ -723,6 +777,10 @@ local function handleTrack(track)
   status.album = track.album
   status.art_url = track.art_url
   publishStatus()
+
+  if not normalizedPlayerIsNocky(track.player) then
+    nockyFollowShellActive = false
+  end
 
   if manualHold then
     setStatus("manual-hold")
@@ -790,6 +848,7 @@ local function handleNoPlayback()
   status.album = ""
   status.art_url = ""
   status.bridge_state = "inactive"
+  nockyFollowShellActive = false
 
   if stoppedSince == nil then
     stoppedSince = os.time()
@@ -972,11 +1031,22 @@ function onIpc(event, payload)
       exists = bridge ~= nil,
       state = status.bridge_state,
       revision = lastBridgeRevision,
+      visual_theme = nockyVisualTheme(bridge),
+      palette_policy = nockyPalettePolicy(bridge),
       payload = bridge,
     }, false) or "{}"))
   else
     noctalia.log("album-aura: unknown IPC event '" .. tostring(event) .. "'")
   end
+end
+
+if rawget(_G, "__ALBUM_AURA_TEST_MODE") == true then
+  return {
+    nockyVisualTheme = nockyVisualTheme,
+    nockyPalettePolicy = nockyPalettePolicy,
+    nockyBridgeWantsShellPalette = nockyBridgeWantsShellPalette,
+    normalizedPlayerIsNocky = normalizedPlayerIsNocky,
+  }
 end
 
 noctalia.setUpdateInterval(1000)

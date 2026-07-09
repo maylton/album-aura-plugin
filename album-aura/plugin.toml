@@ -1,6 +1,6 @@
 id           = "maylton/album-aura"
 name         = "Album Aura"
-version      = "0.2.1"
+version      = "0.2.2"
 min_noctalia = "5.0.0"
 author       = "Maylton Fernandes"
 license      = "MIT"

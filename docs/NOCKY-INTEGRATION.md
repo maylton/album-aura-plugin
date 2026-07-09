@@ -15,11 +15,12 @@ the track identity still matches.
 
 ## Resolution priority
 
-1. inline `palette`;
-2. `palette_path`;
-3. `artwork_path`;
-4. `artwork_url` or `art_url`;
-5. generic MPRIS `mpris:artUrl`.
+1. `palette_policy: "follow_shell"`;
+2. inline `palette`;
+3. `palette_path`;
+4. `artwork_path`;
+5. `artwork_url` or `art_url`;
+6. generic MPRIS `mpris:artUrl`.
 
 ## Artwork payload
 
@@ -35,12 +36,41 @@ the track identity still matches.
   "album": "Album",
   "source": "local",
   "playback_status": "Playing",
+  "visual_theme": "material_expressive",
+  "palette_policy": "publish_album",
   "artwork_path": "/home/user/.cache/nocky/covers/123.webp",
   "scheme": "m3-content",
   "revision": 12,
   "updated_at": 1782230400
 }
 ```
+
+## Palette ownership policy
+
+Nocky may publish optional, backward-compatible palette ownership fields:
+
+```json
+{
+  "visual_theme": "noctalia",
+  "palette_policy": "follow_shell"
+}
+```
+
+Supported values:
+
+| `visual_theme` | `palette_policy` | Album Aura behavior |
+| --- | --- | --- |
+| `noctalia` | `follow_shell` | restore the previous/default Noctalia palette and do not apply Nocky's artwork |
+| `material_expressive` | `publish_album` | apply Nocky's bridge palette or artwork normally |
+| `frosted_glass` | `publish_album` | apply Nocky's bridge palette or artwork normally |
+
+When `palette_policy` is `follow_shell`, Album Aura treats the Nocky bridge as
+handled and suppresses Nocky's generic MPRIS artwork fallback while that policy
+remains active. This prevents Album Aura from immediately reapplying the same
+album palette after Nocky switches to a theme that follows the Shell palette.
+
+Payloads that omit `visual_theme` or `palette_policy` keep the previous behavior
+and default to `publish_album`.
 
 ## Exact palette
 

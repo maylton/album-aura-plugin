@@ -29,11 +29,14 @@ bash -n install.sh
 bash -n update-album-aura.sh
 bash -n uninstall.sh
 bash -n tools/publish-test-nocky-bridge.sh
+lua tools/test-nocky-policy.lua
 
 grep -Fq 'id           = "maylton/album-aura"' album-aura/plugin.toml
 grep -Fq '[[service]]' album-aura/plugin.toml
 grep -Fq '[[shortcut]]' album-aura/plugin.toml
 grep -Fq 'function onIpc' album-aura/service.luau
+grep -Fq 'palette_policy' album-aura/service.luau
+grep -Fq 'follow_shell' album-aura/service.luau
 grep -Fq 'https://github.com/maylton/nocky' README.md
 grep -Fq 'https://github.com/maylton/openrgb-noctalia' README.md
 
