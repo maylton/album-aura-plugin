@@ -33,6 +33,8 @@ print(json.dumps({
     "album": "Integration Test",
     "source": "local",
     "playback_status": "Playing",
+    "visual_theme": "material_expressive",
+    "palette_policy": "publish_album",
     "artwork_path": os.path.abspath(sys.argv[1]),
     "scheme": "m3-content",
     "revision": int(time.time()),

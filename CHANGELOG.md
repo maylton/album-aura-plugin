@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 — 2026-07-09
+
+- Added support for Nocky's optional `visual_theme` and `palette_policy` bridge fields.
+- Restores the previous/default Noctalia palette when Nocky publishes `follow_shell`.
+- Suppresses Nocky's MPRIS artwork fallback while `follow_shell` remains active.
+- Added deterministic validation for the Nocky palette policy contract.
+
 ## 0.2.1 — 2026-06-27
 
 - Added repository-ready Noctalia v5 plugin packaging.
